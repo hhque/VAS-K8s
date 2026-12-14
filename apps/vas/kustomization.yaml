@@ -1,0 +1,8 @@
+resources:
+  - rabbitmq.yaml
+  - redis.yaml
+  - jasmin.yaml
+  - fake-smsc.yaml
+configMapGenerator:
+  - name: fake-smsc-script
+    files: [fake_smsc.py]

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fake-smsc
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: fake-smsc}
+  template:
+    metadata:
+      labels: {app: fake-smsc}
+    spec:
+      containers:
+        - name: smsc
+          image: python:3.12-slim
+          command: ["python", "-u", "/app/fake_smsc.py"]
+          ports: [{name: smpp, containerPort: 2775}]
+          volumeMounts: [{name: script, mountPath: /app}]
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 64Mi}
+      volumes:
+        - name: script
+          configMap: {name: fake-smsc-script}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fake-smsc
+spec:
+  selector: {app: fake-smsc}
+  ports: [{name: smpp, port: 2775}]
