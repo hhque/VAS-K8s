@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jasmin
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: jasmin}
+  template:
+    metadata:
+      labels: {app: jasmin}
+    spec:
+      containers:
+        - name: jasmin
+          image: ghcr.io/hhque/jasmin:0.12-arm64
+          env:
+            - {name: AMQP_BROKER_HOST, value: rabbitmq}
+            - {name: REDIS_CLIENT_HOST, value: redis}
+          ports:
+            - {name: smpp, containerPort: 2775}
+            - {name: http, containerPort: 1401}
+            - {name: jcli, containerPort: 8990}
+          readinessProbe:
+            tcpSocket: {port: smpp}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: jcli}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 384Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jasmin
+spec:
+  selector: {app: jasmin}
+  ports:
+    - {name: smpp, port: 2775}
+    - {name: http, port: 1401}
+    - {name: jcli, port: 8990}
