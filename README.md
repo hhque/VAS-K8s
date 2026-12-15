@@ -1,6 +1,8 @@
 # VAS-K8s
 VAS on Kubernetes
 
+ % curl "http://localhost:1401/send?username=demo&password=demo123&to=923001234567&from=VASLAB&content=Hello+from+Kubernetes"
+Success "ef0af988-cc53-498c-b78c-d7271cd74d8e"%
 
 kubectl -n vas logs deploy/fake-smsc -f
 2026-12-14 12:58:57,943 fake SMSC listening on port 2775
